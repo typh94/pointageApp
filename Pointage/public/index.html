@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pointage Byhumens - Système Sécurisé</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- PAGE DE CONNEXION -->
+    <div class="login-container" id="loginPage">
+        <div class="login-header">
+            <h1>🔐 Connexion Sécurisée</h1>
+            <p>Feuille de Pointage - Groupe Byhumens</p>
+        </div>
+
+        <div id="loginAlertContainer"></div>
+
+        <div class="form-field">
+            <label>Type de compte</label>
+            <select id="accountType" onchange="toggleAccountType()">
+                <option value="user">👤 Utilisateur Standard</option>
+                <option value="superadmin">👑 Super Administrateur</option>
+            </select>
+        </div>
+
+        <div id="userFields">
+            <div class="form-field">
+                <label>Nom du salarié *</label>
+                <input type="text" id="loginName" placeholder="Prénom Nom">
+            </div>
+
+            <div class="form-field">
+                <label>Entité *</label>
+                <select id="loginEntity" onchange="updateCostCenters()">
+                    <option value="">-- Sélectionner une entité --</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>Centre de Coût *</label>
+                <select id="loginCostCenter" disabled>
+                    <option value="">-- Sélectionnez d'abord une entité --</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>Mot de passe de l'entité *</label>
+                <div style="position: relative;">
+                    <input type="password" id="loginPassword" placeholder="Mot de passe" style="padding-right: 45px;">
+                    <button type="button" onclick="togglePassword('loginPassword', 'toggleIcon')" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 20px; padding: 5px;">
+                        <span id="toggleIcon">👁️</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="superadminFields" style="display: none;">
+            <div class="form-field">
+                <label>Entité à administrer *</label>
+                <select id="superadminEntity">
+                    <option value="">-- Sélectionner une entité --</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>Mot de passe Super Admin *</label>
+                <div style="position: relative;">
+                    <input type="password" id="superadminPassword" placeholder="Mot de passe SUPER_A" style="padding-right: 45px;">
+                    <button type="button" onclick="togglePassword('superadminPassword', 'toggleIconSuperAdmin')" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 20px; padding: 5px;">
+                        <span id="toggleIconSuperAdmin">👁️</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="handleLogin()">🔓 Se connecter</button>
+    </div>
+
+    <!-- PAGE UTILISATEUR STANDARD -->
+    <div class="main-container" id="mainPage" style="display: none;">
+        <div class="header">
+            <div>
+                <h1>👤 Feuille de Pointage</h1>
+                <p style="color: #666; margin-top: 5px;">Groupe Byhumens - Système Multi-Entités</p>
+            </div>
+            <div class="user-info">
+                <div class="user-badge" id="userBadge"></div>
+                <button class="btn-logout" onclick="handleLogout()">🔓 Déconnexion</button>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>📌 Instructions</h3>
+            <ul>
+                <li>Cliquez sur un jour du calendrier pour saisir vos heures</li>
+                <li>Vous pouvez ajouter plusieurs tâches par jour</li>
+                <li>Les jours avec des heures sont affichés en vert</li>
+                <li>Les données sont automatiquement sauvegardées sur le serveur</li>
+            </ul>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <div class="employee-info">
+            <div class="info-field">
+                <label>Nom du salarié</label>
+                <input type="text" id="employeeName" readonly>
+            </div>
+            <div class="info-field">
+                <label>Centre de Coût</label>
+                <input type="text" id="employeeCostCenter" readonly>
+            </div>
+        </div>
+
+        <div class="calendar-section">
+            <div class="calendar-header">
+                <h2>📅 Calendrier</h2>
+                <div class="calendar-nav">
+                    <button class="nav-btn" onclick="previousMonth()">◀ Précédent</button>
+                    <div class="current-month" id="currentMonth"></div>
+                    <button class="nav-btn" onclick="nextMonth()">Suivant ▶</button>
+                </div>
+            </div>
+            <div class="calendar" id="calendar"></div>
+        </div>
+
+        <div class="day-detail-section" id="dayDetailSection">
+            <div class="day-detail-header">
+                <h3 id="selectedDayTitle">Pointage du jour</h3>
+                <button class="btn btn-danger" onclick="closeDayDetail()">✕ Fermer</button>
+            </div>
+
+            <div class="tasks-container" id="tasksContainer"></div>
+
+            <button class="btn btn-primary" onclick="addTask()">➕ Ajouter une tâche</button>
+
+            <div class="day-total" id="dayTotal">
+                Total du jour : <strong>0h</strong>
+            </div>
+
+            <div style="display: flex; gap: 15px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="saveDayData()">💾 Enregistrer</button>
+                <button class="btn btn-danger" onclick="deleteAllTasks()">🗑️ Supprimer toutes les tâches</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-success" onclick="exportToExcel()">📥 Exporter mon pointage</button>
+            <button class="btn btn-danger" onclick="clearMonth()">🗑️ Effacer le mois</button>
+        </div>
+
+        <div class="summary">
+            <h2>📊 Récapitulatif du mois</h2>
+            <div class="summary-grid" id="summaryGrid"></div>
+            <div class="total-hours">
+                Total des heures travaillées
+                <span id="totalHours">0h</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE SUPER ADMINISTRATEUR -->
+    <div class="superadmin-container" id="superadminPage" style="display: none;">
+        <div class="superadmin-header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div class="superadmin-badge">👑 SUPER ADMINISTRATEUR</div>
+                    <h1 style="margin-top: 10px;">Tableau de Bord - <span id="adminEntityName"></span></h1>
+                </div>
+                <button class="btn-logout" onclick="handleLogout()">🔓 Déconnexion</button>
+            </div>
+        </div>
+
+        <div id="adminAlertContainer"></div>
+
+        <div class="admin-stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalUsers">0</div>
+                <div class="stat-label">Utilisateurs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalSubmissions">0</div>
+                <div class="stat-label">Utilisateurs actifs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalEntityHours">0h</div>
+                <div class="stat-label">Total heures</div>
+            </div>
+        </div>
+
+        <div class="calendar-section">
+            <div class="calendar-header">
+                <h2>📅 Période de reporting</h2>
+                <div class="calendar-nav">
+                    <button class="nav-btn" onclick="adminPreviousMonth()">◀ Précédent</button>
+                    <div class="current-month" id="adminCurrentMonth"></div>
+                    <button class="nav-btn" onclick="adminNextMonth()">Suivant ▶</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="users-list">
+            <h2 style="margin-bottom: 20px; color: #2c3e50;">📋 Utilisateurs de l'entité</h2>
+            <div id="usersList"></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-success btn-lg" onclick="exportAllUsers()" style="font-size: 18px; padding: 20px 40px;">
+                📥 EXPORTER TOUTES LES FEUILLES (Excel)
+            </button>
+            <button class="btn btn-info" onclick="refreshAdminData()">🔄 Actualiser</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

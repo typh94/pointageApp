@@ -1,0 +1,228 @@
+📁 Pointage/                                    # Dossier racine du projet
+│
+├── 📄 package.json                             # Configuration npm et dépendances
+├── 📄 package-lock.json                        # Verrouillage des versions de dépendances
+├── 📄 .env                                     # Variables d'environnement (PORT, SECRET, etc.)
+├── 📄 .gitignore                               # Fichiers à exclure de Git
+├── 📄 server.js                                # ⭐ SERVEUR PRINCIPAL EXPRESS
+│
+├── 📁 routes/                                  # Routes API du serveur
+│   ├── 📄 auth.js                              # Authentification (login, logout, session)
+│   ├── 📄 timesheet.js                         # Gestion des pointages (CRUD)
+│   ├── 📄 admin.js                             # Routes super administrateur
+│   └── 📄 export.js                            # Export Excel/CSV
+│
+├── 📁 scripts/                                 # Scripts utilitaires
+│   ├── 📄 init-database.js                     # Initialisation de la base de données
+│   ├── 📄 backup-manual.js                     # Backup manuel
+│   └── 📄 restore-backup.js                    # Restauration de backup
+│
+├── 📁 public/                                  # Frontend (interface utilisateur)
+│   ├── 📄 index.html                           # Page HTML principale
+│   ├── 📄 styles.css                           # Styles CSS
+│   └── 📄 app.js                               # JavaScript frontend (communication API)
+│
+├── 📁 data/                                    # 🗄️ BASE DE DONNÉES
+│   ├── 📄 pointage.db                          # Base de données SQLite principale
+│   ├── 📄 pointage.db-shm                      # Fichier shared memory (auto-généré)
+│   └── 📄 pointage.db-wal                      # Write-Ahead Log (auto-généré)
+│
+├── 📁 exports/                                 # 📊 FICHIERS EXCEL EXPORTÉS
+│   ├── 📄 pointage_Jean_Dupont_2025-01.xlsx
+│   ├── 📄 pointage_Marie_Martin_2025-01.xlsx
+│   └── 📄 EXPORT_Byhumens_2025-01.xlsx
+│
+├── 📁 backups/                                 # 💾 BACKUPS DE LA BASE DE DONNÉES
+│   ├── 📄 pointage_backup_2025-01-15.db
+│   ├── 📄 pointage_backup_2025-01-16.db
+│   └── 📄 pointage_manual_backup_2025-01-16.db
+│
+├── 📁 logs/                                    # 📝 FICHIERS DE LOGS (optionnel)
+│   └── 📄 server.log
+│
+├── 📁 node_modules/                            # Dépendances npm (auto-généré)
+│   └── (milliers de dossiers)
+│
+└── 📁 Documentation/                           # 📚 DOCUMENTATION
+    ├── 📄 README.md                            # Documentation complète
+    ├── 📄 GUIDE_DEMARRAGE_RAPIDE.md            # Guide de démarrage rapide
+    ├── 📄 RESUME_TECHNIQUE.md                  # Résumé technique détaillé
+    ├── 📄 COMMANDES_UTILES.md                  # Commandes utiles
+    └── 📄 STRUCTURE_PROJET.txt                 # Ce fichier
+
+
+═══════════════════════════════════════════════════════════════════════════
+ARCHITECTURE FONCTIONNELLE
+═══════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                        👥 UTILISATEURS (5+)                             │
+│                     Navigateurs Web (Chrome, Firefox, etc.)             │
+└────────────────────────────┬────────────────────────────────────────────┘
+                             │
+                             │ HTTP Requests
+                             │ (GET, POST, DELETE)
+                             │
+┌────────────────────────────▼────────────────────────────────────────────┐
+│                    🌐 SERVEUR EXPRESS.JS (PORT 3000)                    │
+│                                                                          │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │  Middleware de Sécurité                                         │   │
+│  │  - Helmet (headers sécurisés)                                   │   │
+│  │  - Rate Limiting (anti-DDoS)                                    │   │
+│  │  - CORS (réseau local)                                          │   │
+│  │  - Session Management (8h)                                      │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│                                                                          │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │  Routes API                                                      │   │
+│  │  - /api/auth/*        → Authentification                        │   │
+│  │  - /api/timesheet/*   → Pointages (CRUD)                        │   │
+│  │  - /api/admin/*       → Administration                          │   │
+│  │  - /api/export/*      → Export Excel                            │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│                                                                          │
+└────────────────────────────┬────────────────────────────────────────────┘
+                             │
+                             │ SQL Queries
+                             │ (Prepared Statements)
+                             │
+┌────────────────────────────▼────────────────────────────────────────────┐
+│                  🗄️ BASE DE DONNÉES SQLITE3                            │
+│                        data/pointage.db                                 │
+│                                                                          │
+│  ┌──────────────────────────────────────────────────────────────────┐  │
+│  │  Tables:                                                         │  │
+│  │  • entities           - Les 6 entités du groupe                 │  │
+│  │  • cost_centers       - 12 centres de coût                      │  │
+│  │  • users              - Utilisateurs du système                 │  │
+│  │  • sessions           - Sessions actives (8h)                   │  │
+│  │  • timesheet_entries  - ⭐ Pointages (date, heures, entité)    │  │
+│  │  • exports            - Historique des exports                  │  │
+│  │  • backups            - Historique des backups                  │  │
+│  └──────────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────────┘
+                             │
+                             │ Auto Backup (2h00)
+                             │
+┌────────────────────────────▼────────────────────────────────────────────┐
+│                     💾 SYSTÈME DE BACKUP                                │
+│                                                                          │
+│  • Backup automatique quotidien (2h00)                                  │
+│  • Backup manuel à la demande                                           │
+│  • Rétention: 30 jours                                                  │
+│  • Localisation: backups/                                               │
+│  • Restauration: scripts/restore-backup.js                              │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════
+FLUX DE DONNÉES
+═══════════════════════════════════════════════════════════════════════════
+
+1️⃣ CONNEXION UTILISATEUR
+   Navigateur → POST /api/auth/login → Vérif BDD → Création session → OK
+
+2️⃣ AFFICHAGE CALENDRIER
+   Navigateur → GET /api/timesheet/month/2025/1 → Query BDD → JSON
+
+3️⃣ SAISIE POINTAGE
+   Utilisateur clique sur un jour → Formulaire → POST /api/timesheet/day
+   → Transaction BDD (DELETE old + INSERT new) → Confirmation
+
+4️⃣ EXPORT EXCEL
+   Clic "Export" → GET /api/export/user/2025/1 → Query BDD
+   → Génération XLSX (ExcelJS) → Téléchargement fichier
+
+5️⃣ ADMIN : EXPORT GLOBAL
+   Super Admin → GET /api/export/admin/2025/1 → Query tous users
+   → Multi-onglets Excel → Synthèse globale → Téléchargement
+
+6️⃣ BACKUP AUTOMATIQUE (2h00)
+   Cron job → Copie BDD → INSERT table backups → Nettoyage old backups
+
+
+═══════════════════════════════════════════════════════════════════════════
+SÉCURITÉ EN COUCHES
+═══════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ Couche 1: FRONTEND                                                      │
+│ • Validation basique (champs requis)                                    │
+│ • Pas de logique métier sensible                                        │
+└─────────────────────────────────────────────────────────────────────────┘
+                             │
+┌────────────────────────────▼────────────────────────────────────────────┐
+│ Couche 2: TRANSPORT                                                     │
+│ • HTTP (HTTPS recommandé en production)                                 │
+│ • Cookies HttpOnly (non accessible via JavaScript)                      │
+└─────────────────────────────────────────────────────────────────────────┘
+                             │
+┌────────────────────────────▼────────────────────────────────────────────┐
+│ Couche 3: SERVEUR (Express)                                             │
+│ • Helmet - Headers de sécurité                                          │
+│ • Rate Limiting - Anti bruteforce (100 req/15min)                       │
+│ • CORS - Origine contrôlée                                              │
+│ • Session Management - Expiration 8h                                    │
+│ • Validation stricte des entrées                                        │
+└─────────────────────────────────────────────────────────────────────────┘
+                             │
+┌────────────────────────────▼────────────────────────────────────────────┐
+│ Couche 4: AUTHENTIFICATION                                              │
+│ • Mots de passe hashés (bcrypt, 10 rounds)                              │
+│ • Jamais de mot de passe en clair                                       │
+│ • Sessions sécurisées (crypto.randomBytes)                              │
+│ • Nettoyage automatique des sessions expirées                           │
+└─────────────────────────────────────────────────────────────────────────┘
+                             │
+┌────────────────────────────▼────────────────────────────────────────────┐
+│ Couche 5: BASE DE DONNÉES                                               │
+│ • Prepared Statements (anti SQL injection)                              │
+│ • Transactions (cohérence des données)                                  │
+│ • Clés étrangères (intégrité référentielle)                             │
+│ • Permissions fichiers (chmod 600 en production)                        │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════
+PERFORMANCES
+═══════════════════════════════════════════════════════════════════════════
+
+Utilisateurs simultanés:    5-10 (réseau local)
+Temps de réponse moyen:     < 100ms
+Taille BDD (1000 entrées):  ~50 KB
+Consommation mémoire:       50-100 MB
+Consommation CPU:           < 5% (idle), < 20% (actif)
+
+Index de performance:
+• timesheet_entries(user_id, entry_date) - Requêtes utilisateur
+• timesheet_entries(entity_id)           - Stats admin
+• timesheet_entries(entry_date)          - Requêtes temporelles
+• sessions(expires_at)                   - Nettoyage sessions
+
+
+═══════════════════════════════════════════════════════════════════════════
+FICHIERS IMPORTANTS À NE PAS SUPPRIMER
+═══════════════════════════════════════════════════════════════════════════
+
+🔴 CRITIQUE (Ne JAMAIS supprimer)
+   • data/pointage.db       - Base de données principale
+   • .env                   - Configuration serveur
+   • server.js              - Serveur Express
+
+🟠 IMPORTANT (Sauvegarder régulièrement)
+   • backups/*.db           - Backups de la BDD
+   • routes/*.js            - Logique métier
+
+🟡 UTILE (Peut être régénéré)
+   • exports/*.xlsx         - Exports Excel (peuvent être re-générés)
+   • node_modules/          - Dépendances (npm install)
+
+🟢 DOCUMENTATION (Consultable)
+   • README.md              - Documentation
+   • *.md                   - Guides
+
+
+═══════════════════════════════════════════════════════════════════════════
+DÉVELOPPÉ POUR LE GROUPE BYHUMENS - 2025
+═══════════════════════════════════════════════════════════════════════════

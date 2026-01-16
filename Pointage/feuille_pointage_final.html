@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feuille de Pointage - Groupe Byhumens - Super Admin</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .login-container {
+            max-width: 550px;
+            margin: 80px auto;
+            background: white;
+            padding: 50px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-header h1 {
+            color: #2c3e50;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .form-field {
+            margin-bottom: 25px;
+        }
+
+        .form-field label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .form-field input, .form-field select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .form-field input:focus, .form-field select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 2px solid #bee5eb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffc107;
+        }
+
+        .main-container {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .superadmin-container {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .header {
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .superadmin-header {
+            border-bottom: 3px solid #ff6b6b;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 32px;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-badge {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .superadmin-badge {
+            background: #ff6b6b;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 18px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .btn-logout {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .btn-logout:hover {
+            background: #c0392b;
+        }
+
+        .employee-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .info-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-field label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .info-field input, .info-field select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            background: #e9ecef;
+        }
+
+        .calendar-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-header h2 {
+            color: #2c3e50;
+            font-size: 24px;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #5568d3;
+        }
+
+        .current-month {
+            font-size: 18px;
+            font-weight: 600;
+            color: #667eea;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .calendar-day-header {
+            background: #2c3e50;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            border-radius: 5px;
+        }
+
+        .calendar-day {
+            background: white;
+            border: 2px solid #ddd;
+            padding: 12px 8px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .calendar-day:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .calendar-day.empty {
+            background: #f8f9fa;
+            cursor: default;
+            border-color: transparent;
+        }
+
+        .calendar-day.empty:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .calendar-day.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .calendar-day.has-hours {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .calendar-day.selected.has-hours {
+            background: #28a745;
+            border-color: #28a745;
+        }
+
+        .day-number {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .day-hours {
+            font-size: 12px;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .day-detail-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 2px solid #667eea;
+            display: none;
+        }
+
+        .day-detail-section.active {
+            display: block;
+        }
+
+        .day-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .day-detail-header h3 {
+            color: #2c3e50;
+            font-size: 22px;
+        }
+
+        .task-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            position: relative;
+        }
+
+        .task-number {
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+            margin-top: 20px;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: flex-end;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .entity-byhumens { background-color: #808080 !important; color: white; }
+        .entity-amont { background-color: #0066CC !important; color: white; }
+        .entity-versantevent { background-color: #FF1493 !important; color: white; }
+        .entity-adequat { background-color: #00FF00 !important; color: #333; }
+        .entity-mae { background-color: #FFD700 !important; color: #333; }
+        .entity-versantad { background-color: #FF0000 !important; color: white; }
+
+        .summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 30px;
+            color: white;
+        }
+
+        .summary h2 {
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            padding: 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .total-hours {
+            background: white;
+            color: #2c3e50;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 20px;
+        }
+
+        .total-hours span {
+            font-size: 36px;
+            color: #667eea;
+            display: block;
+            margin-top: 10px;
+        }
+
+        .instructions {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .instructions h3 {
+            color: #1976D2;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .tasks-container {
+            margin-bottom: 20px;
+        }
+
+        .day-total {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 18px;
+            color: #1976D2;
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .users-list {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .user-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 16px;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .user-cc {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .user-hours {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <!-- PAGE DE CONNEXION -->
+    <div class="login-container" id="loginPage">
+        <div class="login-header">
+            <h1>🔐 Connexion</h1>
+            <p>Feuille de Pointage - Groupe Byhumens</p>
+        </div>
+
+        <div id="loginAlertContainer"></div>
+
+        <div class="form-field">
+            <label>Type de compte</label>
+            <select id="accountType" onchange="toggleAccountType()">
+                <option value="user">👤 Utilisateur Standard</option>
+                <option value="superadmin">👑 Super Administrateur (SUPER_A)</option>
+            </select>
+        </div>
+
+        <div id="userFields">
+            <div class="form-field">
+                <label>Nom du salarié *</label>
+                <input type="text" id="loginName" placeholder="Prénom Nom">
+            </div>
+
+            <div class="form-field">
+                <label>Entité *</label>
+                <select id="loginEntity" onchange="updateCostCenters()">
+                    <option value="">-- Sélectionner une entité --</option>
+                    <option value="versantad">Versant Accès Difficile</option>
+                    <option value="amont">Amont</option>
+                    <option value="adequat">Adequat</option>
+                    <option value="versantevent">VersantEvent</option>
+                    <option value="mae">M.A.E</option>
+                    <option value="byhumens">Byhumens (Holding)</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>Centre de Coût *</label>
+                <select id="loginCostCenter" disabled>
+                    <option value="">-- Sélectionnez d'abord une entité --</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>Mot de passe de l'entité *</label>
+                <div style="position: relative;">
+                    <input type="password" id="loginPassword" placeholder="Mot de passe" style="padding-right: 45px;">
+                    <button type="button" onclick="togglePassword()" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 20px; padding: 5px;">
+                        <span id="toggleIcon">👁️</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="superadminFields" style="display: none;">
+            <div class="form-field">
+                <label>Entité à administrer *</label>
+                <select id="superadminEntity">
+                    <option value="">-- Sélectionner une entité --</option>
+                    <option value="versantad">Versant Accès Difficile</option>
+                    <option value="amont">Amont</option>
+                    <option value="adequat">Adequat</option>
+                    <option value="versantevent">VersantEvent</option>
+                    <option value="mae">M.A.E</option>
+                    <option value="byhumens">Byhumens (Holding)</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>Mot de passe Super Admin *</label>
+                <div style="position: relative;">
+                    <input type="password" id="superadminPassword" placeholder="Mot de passe SUPER_A" style="padding-right: 45px;">
+                    <button type="button" onclick="toggleSuperAdminPassword()" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 20px; padding: 5px;">
+                        <span id="toggleIconSuperAdmin">👁️</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="handleLogin()">🔓 Se connecter</button>
+    </div>
+
+    <!-- PAGE UTILISATEUR STANDARD -->
+    <div class="main-container" id="mainPage">
+        <div class="header">
+            <div>
+                <h1>👤 Feuille de Pointage</h1>
+                <p style="color: #666; margin-top: 5px;">Groupe Byhumens - Suivi Multi-Entités</p>
+            </div>
+            <div class="user-info">
+                <div class="user-badge" id="userBadge"></div>
+                <button class="btn-logout" onclick="handleLogout()">🔓 Se déconnecter</button>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>📌 Instructions</h3>
+            <ul>
+                <li>Cliquez sur un jour du calendrier pour saisir vos heures</li>
+                <li><strong>Vous pouvez ajouter plusieurs tâches par jour</strong></li>
+                <li>Les jours avec des heures saisies sont affichés en vert</li>
+                <li>Pensez à sauvegarder régulièrement</li>
+            </ul>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <div class="employee-info">
+            <div class="info-field">
+                <label>Nom du salarié</label>
+                <input type="text" id="employeeName" readonly>
+            </div>
+            <div class="info-field">
+                <label>Centre de Coût</label>
+                <input type="text" id="employeeCostCenter" readonly>
+            </div>
+            <div class="info-field">
+                <label>Entité principale</label>
+                <select id="mainEntity" disabled>
+                    <option value="byhumens">Byhumens (Holding)</option>
+                    <option value="amont">Amont</option>
+                    <option value="versantevent">VersantEvent</option>
+                    <option value="adequat">Adequat</option>
+                    <option value="mae">M.A.E</option>
+                    <option value="versantad">Versant Accès Difficile</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="calendar-section">
+            <div class="calendar-header">
+                <h2>📅 Calendrier</h2>
+                <div class="calendar-nav">
+                    <button class="nav-btn" onclick="previousMonth()">◀ Précédent</button>
+                    <div class="current-month" id="currentMonth"></div>
+                    <button class="nav-btn" onclick="nextMonth()">Suivant ▶</button>
+                </div>
+            </div>
+            <div class="calendar" id="calendar"></div>
+        </div>
+
+        <div class="day-detail-section" id="dayDetailSection">
+            <div class="day-detail-header">
+                <h3 id="selectedDayTitle">Pointage du jour</h3>
+                <button class="btn btn-danger" onclick="closeDayDetail()">✕ Fermer</button>
+            </div>
+
+            <div class="tasks-container" id="tasksContainer"></div>
+
+            <button class="btn btn-primary" onclick="addTask()">➕ Ajouter une tâche</button>
+
+            <div class="day-total" id="dayTotal">
+                Total du jour : <strong>0h</strong>
+            </div>
+
+            <div style="display: flex; gap: 15px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="saveDayData()">💾 Enregistrer toutes les tâches</button>
+                <button class="btn btn-danger" onclick="deleteAllTasks()">🗑️ Supprimer toutes les tâches du jour</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-info" onclick="saveToLocalStorage()">💾 Sauvegarder tout</button>
+            <button class="btn btn-success" onclick="exportToExcel()">📥 Exporter mon pointage</button>
+            <button class="btn btn-danger" onclick="clearData()">🗑️ Effacer le mois en cours</button>
+        </div>
+
+        <div class="summary">
+            <h2>📊 Récapitulatif du mois</h2>
+            <div class="summary-grid" id="summaryGrid"></div>
+            <div class="total-hours">
+                Total des heures travaillées
+                <span id="totalHours">0h</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE SUPER ADMINISTRATEUR -->
+    <div class="superadmin-container" id="superadminPage">
+        <div class="superadmin-header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div class="superadmin-badge">👑 SUPER ADMINISTRATEUR</div>
+                    <h1 style="margin-top: 10px;">Tableau de Bord - <span id="adminEntityName"></span></h1>
+                </div>
+                <button class="btn-logout" onclick="handleLogout()">🔓 Se déconnecter</button>
+            </div>
+        </div>
+
+        <div id="adminAlertContainer"></div>
+
+        <div class="admin-stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalUsers">0</div>
+                <div class="stat-label">Utilisateurs actifs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalSubmissions">0</div>
+                <div class="stat-label">Feuilles remplies (mois)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalEntityHours">0h</div>
+                <div class="stat-label">Total heures (mois)</div>
+            </div>
+        </div>
+
+        <div class="calendar-section">
+            <div class="calendar-header">
+                <h2>📅 Période de reporting</h2>
+                <div class="calendar-nav">
+                    <button class="nav-btn" onclick="adminPreviousMonth()">◀ Précédent</button>
+                    <div class="current-month" id="adminCurrentMonth"></div>
+                    <button class="nav-btn" onclick="adminNextMonth()">Suivant ▶</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="users-list">
+            <h2 style="margin-bottom: 20px; color: #2c3e50;">📋 Utilisateurs de l'entité</h2>
+            <div id="usersList"></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-success btn-lg" onclick="exportAllUsersToExcel()" style="font-size: 18px; padding: 20px 40px;">
+                📥 EXPORTER TOUTES LES FEUILLES (Excel Multi-Onglets)
+            </button>
+            <button class="btn btn-info" onclick="refreshAdminData()">🔄 Actualiser les données</button>
+        </div>
+    </div>
+
+    <script>
+        const entities = [
+            { name: 'Byhumens (Holding)', value: 'byhumens', class: 'entity-byhumens', color: '#808080' },
+            { name: 'Amont', value: 'amont', class: 'entity-amont', color: '#0066CC' },
+            { name: 'VersantEvent', value: 'versantevent', class: 'entity-versantevent', color: '#FF1493' },
+            { name: 'Adequat', value: 'adequat', class: 'entity-adequat', color: '#00FF00' },
+            { name: 'M.A.E', value: 'mae', class: 'entity-mae', color: '#FFD700' },
+            { name: 'Versant Accès Difficile', value: 'versantad', class: 'entity-versantad', color: '#FF0000' }
+        ];
+
+        const entityConfig = {
+            'versantad': { 
+                password: 'VAD@92', 
+                superadminPassword: 'SUPER_VAD@92!',
+                costCenters: ['80120000SG000', '90120000SG000', '90220000SG000', '90520000SG000'] 
+            },
+            'amont': { 
+                password: '@Mont92', 
+                superadminPassword: 'SUPER_@Mont92!',
+                costCenters: ['90720000SG000'] 
+            },
+            'adequat': { 
+                password: '94@dequat', 
+                superadminPassword: 'SUPER_94@dequat!',
+                costCenters: ['90420000SG000'] 
+            },
+            'versantevent': { 
+                password: 'Event@77.com', 
+                superadminPassword: 'SUPER_Event@77!',
+                costCenters: ['90920000SG000'] 
+            },
+            'mae': { 
+                password: 'M@e2025.com', 
+                superadminPassword: 'SUPER_M@e2025!',
+                costCenters: ['90320000SG000'] 
+            },
+            'byhumens': { 
+                password: 'Byh@92000', 
+                superadminPassword: 'SUPER_Byh@92000!',
+                costCenters: ['80520000SG000', '80320000SG000', '80220000SG000', '80620000SG000'] 
+            }
+        };
+
+        let currentDate = new Date();
+        let adminCurrentDate = new Date();
+        let selectedDate = null;
+        let timesheetData = {};
+        let currentUser = null;
+        let currentSuperAdmin = null;
+
+        function toggleAccountType() {
+            const accountType = document.getElementById('accountType').value;
+            const userFields = document.getElementById('userFields');
+            const superadminFields = document.getElementById('superadminFields');
+
+            if (accountType === 'superadmin') {
+                userFields.style.display = 'none';
+                superadminFields.style.display = 'block';
+            } else {
+                userFields.style.display = 'block';
+                superadminFields.style.display = 'none';
+            }
+        }
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('loginPassword');
+            const toggleIcon = document.getElementById('toggleIcon');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.textContent = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.textContent = '👁️';
+            }
+        }
+
+        function toggleSuperAdminPassword() {
+            const passwordInput = document.getElementById('superadminPassword');
+            const toggleIcon = document.getElementById('toggleIconSuperAdmin');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.textContent = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.textContent = '👁️';
+            }
+        }
+
+        function updateCostCenters() {
+            const entitySelect = document.getElementById('loginEntity');
+            const costCenterSelect = document.getElementById('loginCostCenter');
+            const selectedEntity = entitySelect.value;
+
+            costCenterSelect.innerHTML = '<option value="">-- Sélectionner un centre de coût --</option>';
+
+            if (selectedEntity && entityConfig[selectedEntity]) {
+                costCenterSelect.disabled = false;
+                entityConfig[selectedEntity].costCenters.forEach(cc => {
+                    const option = document.createElement('option');
+                    option.value = cc;
+                    option.textContent = cc;
+                    costCenterSelect.appendChild(option);
+                });
+            } else {
+                costCenterSelect.disabled = true;
+            }
+        }
+
+        function handleLogin() {
+            const accountType = document.getElementById('accountType').value;
+
+            if (accountType === 'superadmin') {
+                handleSuperAdminLogin();
+            } else {
+                handleUserLogin();
+            }
+        }
+
+        function handleUserLogin() {
+            const name = document.getElementById('loginName').value.trim();
+            const entity = document.getElementById('loginEntity').value;
+            const costCenter = document.getElementById('loginCostCenter').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!name) {
+                showLoginAlert('❌ Veuillez saisir votre nom', 'danger');
+                return;
+            }
+
+            if (!entity) {
+                showLoginAlert('❌ Veuillez sélectionner une entité', 'danger');
+                return;
+            }
+
+            if (!costCenter) {
+                showLoginAlert('❌ Veuillez sélectionner un centre de coût', 'danger');
+                return;
+            }
+
+            if (!password) {
+                showLoginAlert('❌ Veuillez saisir le mot de passe', 'danger');
+                return;
+            }
+
+            const config = entityConfig[entity];
+
+            if (password !== config.password) {
+                showLoginAlert('❌ Mot de passe erroné', 'danger');
+                return;
+            }
+
+            currentUser = { name, entity, costCenter };
+            sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+            showLoginAlert('✅ Connexion réussie! Chargement...', 'success');
+
+            setTimeout(() => {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('mainPage').style.display = 'block';
+                loadUserData();
+            }, 500);
+        }
+
+        function handleSuperAdminLogin() {
+            const entity = document.getElementById('superadminEntity').value;
+            const password = document.getElementById('superadminPassword').value;
+
+            if (!entity) {
+                showLoginAlert('❌ Veuillez sélectionner une entité à administrer', 'danger');
+                return;
+            }
+
+            if (!password) {
+                showLoginAlert('❌ Veuillez saisir le mot de passe Super Admin', 'danger');
+                return;
+            }
+
+            const config = entityConfig[entity];
+
+            if (password !== config.superadminPassword) {
+                showLoginAlert('❌ Mot de passe erroné', 'danger');
+                return;
+            }
+
+            currentSuperAdmin = { entity };
+            sessionStorage.setItem('currentSuperAdmin', JSON.stringify(currentSuperAdmin));
+
+            showLoginAlert('✅ Connexion Super Admin réussie! Chargement...', 'success');
+
+            setTimeout(() => {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('superadminPage').style.display = 'block';
+                loadSuperAdminData();
+            }, 500);
+        }
+
+        function handleLogout() {
+            if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+                sessionStorage.removeItem('currentUser');
+                sessionStorage.removeItem('currentSuperAdmin');
+                currentUser = null;
+                currentSuperAdmin = null;
+                timesheetData = {};
+                document.getElementById('loginPage').style.display = 'block';
+                document.getElementById('mainPage').style.display = 'none';
+                document.getElementById('superadminPage').style.display = 'none';
+                
+                document.getElementById('accountType').value = 'user';
+                toggleAccountType();
+                document.getElementById('loginName').value = '';
+                document.getElementById('loginEntity').value = '';
+                document.getElementById('loginCostCenter').value = '';
+                document.getElementById('loginPassword').value = '';
+                document.getElementById('superadminEntity').value = '';
+                document.getElementById('superadminPassword').value = '';
+                updateCostCenters();
+            }
+        }
+
+        function loadUserData() {
+            if (!currentUser) return;
+
+            const entityName = entities.find(e => e.value === currentUser.entity)?.name || currentUser.entity;
+
+            document.getElementById('userBadge').textContent = `👤 ${currentUser.name}`;
+            document.getElementById('employeeName').value = currentUser.name;
+            document.getElementById('employeeCostCenter').value = currentUser.costCenter;
+            document.getElementById('mainEntity').value = currentUser.entity;
+
+            const userTimesheetKey = `timesheet_${currentUser.costCenter}`;
+            const savedTimesheet = localStorage.getItem(userTimesheetKey);
+            if (savedTimesheet) {
+                timesheetData = JSON.parse(savedTimesheet);
+            } else {
+                timesheetData = {};
+            }
+
+            renderCalendar();
+        }
+
+        function loadSuperAdminData() {
+            if (!currentSuperAdmin) return;
+
+            const entityName = entities.find(e => e.value === currentSuperAdmin.entity)?.name || currentSuperAdmin.entity;
+            document.getElementById('adminEntityName').textContent = entityName;
+
+            const monthName = adminCurrentDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            document.getElementById('adminCurrentMonth').textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+
+            refreshAdminData();
+        }
+
+        function refreshAdminData() {
+            if (!currentSuperAdmin) return;
+
+            const entityCostCenters = entityConfig[currentSuperAdmin.entity].costCenters;
+            const users = [];
+            let totalHours = 0;
+            let usersWithData = 0;
+
+            entityCostCenters.forEach(cc => {
+                const userTimesheetKey = `timesheet_${cc}`;
+                const savedTimesheet = localStorage.getItem(userTimesheetKey);
+                
+                if (savedTimesheet) {
+                    const userData = JSON.parse(savedTimesheet);
+                    const year = adminCurrentDate.getFullYear();
+                    const month = adminCurrentDate.getMonth();
+                    
+                    let userMonthHours = 0;
+                    let hasDataThisMonth = false;
+
+                    Object.keys(userData).forEach(dateKey => {
+                        const date = new Date(dateKey);
+                        if (date.getFullYear() === year && date.getMonth() === month) {
+                            hasDataThisMonth = true;
+                            const dayData = userData[dateKey];
+                            if (dayData.tasks) {
+                                dayData.tasks.forEach(task => {
+                                    const hours = parseFloat(task.hours) || 0;
+                                    userMonthHours += hours;
+                                    totalHours += hours;
+                                });
+                            }
+                        }
+                    });
+
+                    if (hasDataThisMonth) {
+                        usersWithData++;
+                    }
+
+                    const allKeys = Object.keys(localStorage);
+                    let userName = cc;
+                    
+                    allKeys.forEach(key => {
+                        if (key.startsWith('timesheet_') && key.includes(cc)) {
+                            try {
+                                const data = JSON.parse(localStorage.getItem(key));
+                                if (data._metadata && data._metadata.userName) {
+                                    userName = data._metadata.userName;
+                                }
+                            } catch (e) {}
+                        }
+                    });
+
+                    users.push({
+                        name: userName,
+                        costCenter: cc,
+                        hours: userMonthHours,
+                        hasData: hasDataThisMonth
+                    });
+                }
+            });
+
+            document.getElementById('totalUsers').textContent = entityCostCenters.length;
+            document.getElementById('totalSubmissions').textContent = usersWithData;
+            document.getElementById('totalEntityHours').textContent = totalHours.toFixed(1) + 'h';
+
+            const usersList = document.getElementById('usersList');
+            usersList.innerHTML = '';
+
+            if (users.length === 0) {
+                usersList.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">Aucun utilisateur trouvé pour cette entité</p>';
+            } else {
+                users.forEach(user => {
+                    const userItem = document.createElement('div');
+                    userItem.className = 'user-item';
+                    userItem.innerHTML = `
+                        <div class="user-details">
+                            <div class="user-name">${user.name}</div>
+                            <div class="user-cc">CC: ${user.costCenter}</div>
+                        </div>
+                        <div class="user-hours">${user.hours.toFixed(1)}h</div>
+                    `;
+                    usersList.appendChild(userItem);
+                });
+            }
+        }
+
+        function adminPreviousMonth() {
+            adminCurrentDate.setMonth(adminCurrentDate.getMonth() - 1);
+            const monthName = adminCurrentDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            document.getElementById('adminCurrentMonth').textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+            refreshAdminData();
+        }
+
+        function adminNextMonth() {
+            adminCurrentDate.setMonth(adminCurrentDate.getMonth() + 1);
+            const monthName = adminCurrentDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            document.getElementById('adminCurrentMonth').textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+            refreshAdminData();
+        }
+
+        function exportAllUsersToExcel() {
+            if (!currentSuperAdmin) return;
+
+            const entityCostCenters = entityConfig[currentSuperAdmin.entity].costCenters;
+            const year = adminCurrentDate.getFullYear();
+            const month = adminCurrentDate.getMonth();
+            const monthNumber = String(month + 1).padStart(2, '0');
+            const monthName = adminCurrentDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            const entityName = entities.find(e => e.value === currentSuperAdmin.entity)?.name || currentSuperAdmin.entity;
+
+            const workbook = XLSX.utils.book_new();
+
+            // Structures pour la synthèse globale
+            const globalSynthesis = {}; // { employeeName: { entityName: hours } }
+            const employeesList = []; // Liste des employés avec leurs infos
+
+            entityCostCenters.forEach(cc => {
+                const userTimesheetKey = `timesheet_${cc}`;
+                const savedTimesheet = localStorage.getItem(userTimesheetKey);
+
+                if (savedTimesheet) {
+                    const userData = JSON.parse(savedTimesheet);
+                    
+                    let userName = cc;
+                    const allKeys = Object.keys(localStorage);
+                    allKeys.forEach(key => {
+                        if (key.startsWith('timesheet_') && key.includes(cc)) {
+                            try {
+                                const data = JSON.parse(localStorage.getItem(key));
+                                if (data._metadata && data._metadata.userName) {
+                                    userName = data._metadata.userName;
+                                }
+                            } catch (e) {}
+                        }
+                    });
+
+                    const detailedData = [];
+                    const synthByUserEntity = {};
+                    let totalHours = 0;
+
+                    const sortedDates = Object.keys(userData).filter(dateKey => {
+                        if (dateKey === '_metadata') return false;
+                        const date = new Date(dateKey);
+                        return date.getFullYear() === year && date.getMonth() === month;
+                    }).sort();
+
+                    // Initialiser la structure pour cet employé dans la synthèse globale
+                    if (!globalSynthesis[userName]) {
+                        globalSynthesis[userName] = {};
+                        entities.forEach(e => {
+                            globalSynthesis[userName][e.name] = 0;
+                        });
+                        employeesList.push({ name: userName, costCenter: cc });
+                    }
+
+                    sortedDates.forEach(dateKey => {
+                        const dayData = userData[dateKey];
+                        if (dayData.tasks) {
+                            dayData.tasks.forEach(task => {
+                                const taskEntity = entities.find(e => e.value === task.entity);
+                                const taskEntityName = taskEntity ? taskEntity.name : task.entity;
+                                const taskCostCenters = entityConfig[task.entity]?.costCenters || [];
+                                const taskCostCenter = taskCostCenters[0] || 'N/A';
+                                const hours = parseFloat(task.hours) || 0;
+
+                                detailedData.push({
+                                    'Date': dateKey,
+                                    'Nom Salarié': userName,
+                                    'Entité Salarié': entityName,
+                                    'CC Salarié': cc,
+                                    'Mois': monthNumber,
+                                    'Entité Utilisatrice': taskEntityName,
+                                    'CC Utilisatrice': taskCostCenter,
+                                    'Heures': hours + 'h',
+                                    'Commentaire': task.comment || ''
+                                });
+
+                                if (!synthByUserEntity[taskEntityName]) synthByUserEntity[taskEntityName] = 0;
+                                synthByUserEntity[taskEntityName] += hours;
+                                totalHours += hours;
+
+                                // Ajouter à la synthèse globale
+                                if (globalSynthesis[userName] && globalSynthesis[userName][taskEntityName] !== undefined) {
+                                    globalSynthesis[userName][taskEntityName] += hours;
+                                }
+                            });
+                        }
+                    });
+
+                    if (detailedData.length > 0) {
+                        const wsData = [];
+
+                        wsData.push(['FEUILLE DE POINTAGE - ' + entityName]);
+                        wsData.push(['Période', monthName]);
+                        wsData.push(['Salarié', userName]);
+                        wsData.push(['Centre de Coût', cc]);
+                        wsData.push([]);
+
+                        wsData.push(['=== TABLEAU DÉTAILLÉ ===']);
+                        wsData.push(['Date', 'Nom Salarié', 'Entité Salarié', 'CC Salarié', 'Mois', 'Entité Utilisatrice', 'CC Utilisatrice', 'Heures', 'Commentaire']);
+                        
+                        detailedData.forEach(row => {
+                            wsData.push([
+                                row['Date'],
+                                row['Nom Salarié'],
+                                row['Entité Salarié'],
+                                row['CC Salarié'],
+                                row['Mois'],
+                                row['Entité Utilisatrice'],
+                                row['CC Utilisatrice'],
+                                row['Heures'],
+                                row['Commentaire']
+                            ]);
+                        });
+
+                        wsData.push([]);
+                        wsData.push([]);
+
+                        wsData.push(['=== SYNTHÈSE PAR ENTITÉ UTILISATRICE ===']);
+                        wsData.push(['Entité Utilisatrice', 'Total Heures']);
+                        Object.keys(synthByUserEntity).forEach(entity => {
+                            wsData.push([entity, synthByUserEntity[entity].toFixed(1) + 'h']);
+                        });
+
+                        wsData.push([]);
+                        wsData.push([]);
+
+                        wsData.push(['=== TOTAL GÉNÉRAL ===']);
+                        wsData.push(['Total heures travaillées', totalHours.toFixed(1) + 'h']);
+
+                        const ws = XLSX.utils.aoa_to_sheet(wsData);
+                        
+                        let sheetName = userName.substring(0, 31);
+                        
+                        XLSX.utils.book_append_sheet(workbook, ws, sheetName);
+                    }
+                }
+            });
+
+            // CRÉER L'ONGLET DE SYNTHÈSE GLOBALE
+            if (Object.keys(globalSynthesis).length > 0) {
+                const synthData = [];
+
+                // En-tête
+                synthData.push(['SYNTHÈSE GLOBALE - ' + entityName]);
+                synthData.push(['Période', monthName]);
+                synthData.push(['Date d\'export', new Date().toLocaleDateString('fr-FR')]);
+                synthData.push([]);
+
+                // Tableau croisé : Salariés en lignes, Entités en colonnes
+                synthData.push(['=== RÉCAPITULATIF MENSUEL PAR SALARIÉ ET ENTITÉ ===']);
+                synthData.push([]);
+                
+                // Ligne d'en-tête avec les noms des entités
+                const headerRow = ['Salarié', 'Centre de Coût'];
+                entities.forEach(e => {
+                    headerRow.push(e.name);
+                });
+                headerRow.push('TOTAL');
+                synthData.push(headerRow);
+
+                // Lignes de données pour chaque salarié
+                employeesList.forEach(employee => {
+                    const row = [employee.name, employee.costCenter];
+                    let employeeTotal = 0;
+
+                    entities.forEach(e => {
+                        const hours = globalSynthesis[employee.name][e.name] || 0;
+                        row.push(hours > 0 ? hours.toFixed(1) + 'h' : '-');
+                        employeeTotal += hours;
+                    });
+
+                    row.push(employeeTotal.toFixed(1) + 'h');
+                    synthData.push(row);
+                });
+
+                synthData.push([]);
+
+                // Ligne de totaux par entité
+                const totalRow = ['TOTAL PAR ENTITÉ', ''];
+                let grandTotal = 0;
+
+                entities.forEach(e => {
+                    let entityTotal = 0;
+                    employeesList.forEach(employee => {
+                        entityTotal += globalSynthesis[employee.name][e.name] || 0;
+                    });
+                    totalRow.push(entityTotal > 0 ? entityTotal.toFixed(1) + 'h' : '-');
+                    grandTotal += entityTotal;
+                });
+
+                totalRow.push(grandTotal.toFixed(1) + 'h');
+                synthData.push(totalRow);
+
+                synthData.push([]);
+                synthData.push([]);
+
+                // Statistiques supplémentaires
+                synthData.push(['=== STATISTIQUES GLOBALES ===']);
+                synthData.push(['Nombre de salariés', employeesList.length]);
+                synthData.push(['Total heures du mois', grandTotal.toFixed(1) + 'h']);
+                synthData.push(['Moyenne par salarié', employeesList.length > 0 ? (grandTotal / employeesList.length).toFixed(1) + 'h' : '0h']);
+
+                // Créer la feuille de synthèse
+                const wsSynth = XLSX.utils.aoa_to_sheet(synthData);
+
+                // Définir les largeurs de colonnes pour une meilleure lisibilité
+                const colWidths = [
+                    { wch: 25 }, // Salarié
+                    { wch: 18 }, // Centre de Coût
+                ];
+                entities.forEach(() => {
+                    colWidths.push({ wch: 15 }); // Colonnes entités
+                });
+                colWidths.push({ wch: 15 }); // TOTAL
+
+                wsSynth['!cols'] = colWidths;
+
+                // Insérer l'onglet de synthèse en PREMIER
+                XLSX.utils.book_append_sheet(workbook, wsSynth, '📊 SYNTHÈSE');
+            }
+
+            if (workbook.SheetNames.length === 0) {
+                showAdminAlert('⚠️ Aucune donnée à exporter pour ce mois', 'warning');
+                return;
+            }
+
+            const filename = `EXPORT_${entityName.replace(/\s+/g, '_')}_${year}-${monthNumber}.xlsx`;
+            XLSX.writeFile(workbook, filename);
+
+            showAdminAlert(`✅ Export réussi ! ${workbook.SheetNames.length} feuille(s) exportée(s) dans ${filename}`, 'success');
+        }
+
+        function showLoginAlert(message, type) {
+            const container = document.getElementById('loginAlertContainer');
+            container.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                if (type !== 'success') {
+                    container.innerHTML = '';
+                }
+            }, 5000);
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alertContainer');
+            alertContainer.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 5000);
+        }
+
+        function showAdminAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('adminAlertContainer');
+            alertContainer.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 5000);
+        }
+
+        function checkSession() {
+            const savedUser = sessionStorage.getItem('currentUser');
+            const savedSuperAdmin = sessionStorage.getItem('currentSuperAdmin');
+            
+            if (savedSuperAdmin) {
+                currentSuperAdmin = JSON.parse(savedSuperAdmin);
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('superadminPage').style.display = 'block';
+                loadSuperAdminData();
+            } else if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('mainPage').style.display = 'block';
+                loadUserData();
+            }
+        }
+
+        function renderCalendar() {
+            const calendar = document.getElementById('calendar');
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            const monthName = currentDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            document.getElementById('currentMonth').textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            calendar.innerHTML = '';
+
+            const dayHeaders = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+            dayHeaders.forEach(day => {
+                const header = document.createElement('div');
+                header.className = 'calendar-day-header';
+                header.textContent = day;
+                calendar.appendChild(header);
+            });
+
+            const startDay = firstDay === 0 ? 6 : firstDay - 1;
+
+            for (let i = 0; i < startDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'calendar-day empty';
+                calendar.appendChild(emptyDay);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+
+                const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayData = timesheetData[dateKey];
+
+                let totalDayHours = 0;
+                if (dayData && dayData.tasks) {
+                    dayData.tasks.forEach(task => {
+                        totalDayHours += parseFloat(task.hours) || 0;
+                    });
+                }
+
+                if (totalDayHours > 0) {
+                    dayElement.classList.add('has-hours');
+                }
+
+                if (selectedDate && selectedDate === dateKey) {
+                    dayElement.classList.add('selected');
+                }
+
+                dayElement.innerHTML = `
+                    <div class="day-number">${day}</div>
+                    ${totalDayHours > 0 ? `<div class="day-hours">${totalDayHours.toFixed(1)}h</div>` : ''}
+                `;
+
+                dayElement.onclick = () => selectDay(dateKey);
+                calendar.appendChild(dayElement);
+            }
+
+            updateSummary();
+        }
+
+        function selectDay(dateKey) {
+            selectedDate = dateKey;
+            const dayData = timesheetData[dateKey] || { tasks: [] };
+
+            const date = new Date(dateKey);
+            const dateStr = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('selectedDayTitle').textContent = `Pointage du ${dateStr}`;
+
+            const tasksContainer = document.getElementById('tasksContainer');
+            tasksContainer.innerHTML = '';
+
+            if (dayData.tasks && dayData.tasks.length > 0) {
+                dayData.tasks.forEach((task, index) => {
+                    addTaskCard(task, index);
+                });
+            } else {
+                addTaskCard(null, 0);
+            }
+
+            document.getElementById('dayDetailSection').classList.add('active');
+            updateDayTotal();
+            renderCalendar();
+        }
+
+        function addTask() {
+            const tasksContainer = document.getElementById('tasksContainer');
+            const taskIndex = tasksContainer.children.length;
+            addTaskCard(null, taskIndex);
+            updateDayTotal();
+        }
+
+        function addTaskCard(taskData, index) {
+            const tasksContainer = document.getElementById('tasksContainer');
+            const taskCard = document.createElement('div');
+            taskCard.className = 'task-card';
+            taskCard.id = `task-${index}`;
+
+            taskCard.innerHTML = `
+                <div class="task-number">Tâche ${index + 1}</div>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Entité *</label>
+                        <select class="task-entity" onchange="changeEntityColor(this); updateDayTotal()">
+                            <option value="">-- Sélectionner l'entité --</option>
+                            ${entities.map(e => `<option value="${e.value}" data-class="${e.class}" ${taskData && taskData.entity === e.value ? 'selected' : ''}>${e.name}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label>Nombre d'heures *</label>
+                        <select class="task-hours" onchange="updateDayTotal()">
+                            <option value="">-- Sélectionner --</option>
+                            ${[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11].map(h => `<option value="${h}" ${taskData && taskData.hours == h ? 'selected' : ''}>${h}h</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label>Description de la tâche</label>
+                    <input type="text" class="task-comment" value="${taskData ? taskData.comment : ''}" placeholder="Ex: Réunion client, formation, chantier X...">
+                </div>
+                <div class="task-actions">
+                    <button class="btn btn-danger btn-small" onclick="removeTask(${index})">🗑️ Supprimer cette tâche</button>
+                </div>
+            `;
+
+            tasksContainer.appendChild(taskCard);
+
+            const entitySelect = taskCard.querySelector('.task-entity');
+            changeEntityColor(entitySelect);
+        }
+
+        function removeTask(index) {
+            const taskCard = document.getElementById(`task-${index}`);
+            if (taskCard) {
+                taskCard.remove();
+                renumberTasks();
+                updateDayTotal();
+            }
+        }
+
+        function renumberTasks() {
+            const tasksContainer = document.getElementById('tasksContainer');
+            const taskCards = tasksContainer.querySelectorAll('.task-card');
+            taskCards.forEach((card, index) => {
+                card.id = `task-${index}`;
+                const taskNumber = card.querySelector('.task-number');
+                if (taskNumber) {
+                    taskNumber.textContent = `Tâche ${index + 1}`;
+                }
+                const deleteBtn = card.querySelector('.task-actions button');
+                if (deleteBtn) {
+                    deleteBtn.onclick = () => removeTask(index);
+                }
+            });
+        }
+
+        function updateDayTotal() {
+            const tasksContainer = document.getElementById('tasksContainer');
+            const taskCards = tasksContainer.querySelectorAll('.task-card');
+            let total = 0;
+
+            taskCards.forEach(card => {
+                const hoursSelect = card.querySelector('.task-hours');
+                const hours = parseFloat(hoursSelect.value) || 0;
+                total += hours;
+            });
+
+            document.getElementById('dayTotal').innerHTML = `Total du jour : <strong>${total.toFixed(1)}h</strong>`;
+        }
+
+        function closeDayDetail() {
+            document.getElementById('dayDetailSection').classList.remove('active');
+            selectedDate = null;
+            renderCalendar();
+        }
+
+        function saveDayData() {
+            if (!selectedDate || !currentUser) return;
+
+            const tasksContainer = document.getElementById('tasksContainer');
+            const taskCards = tasksContainer.querySelectorAll('.task-card');
+            const tasks = [];
+
+            let hasError = false;
+            taskCards.forEach(card => {
+                const entity = card.querySelector('.task-entity').value;
+                const hours = card.querySelector('.task-hours').value;
+                const comment = card.querySelector('.task-comment').value;
+
+                if (entity && hours) {
+                    tasks.push({ entity, hours, comment });
+                } else if (entity || hours || comment) {
+                    hasError = true;
+                }
+            });
+
+            if (hasError) {
+                showAlert('⚠️ Certaines tâches sont incomplètes. Veuillez remplir l\'entité et les heures pour chaque tâche.', 'danger');
+                return;
+            }
+
+            if (tasks.length === 0) {
+                showAlert('⚠️ Veuillez ajouter au moins une tâche', 'danger');
+                return;
+            }
+
+            timesheetData[selectedDate] = { tasks };
+
+            timesheetData._metadata = {
+                userName: currentUser.name,
+                entity: currentUser.entity,
+                costCenter: currentUser.costCenter
+            };
+
+            saveToLocalStorage();
+            showAlert('✅ Tâches du jour enregistrées avec succès !', 'success');
+            closeDayDetail();
+        }
+
+        function deleteAllTasks() {
+            if (!selectedDate) return;
+
+            if (confirm('⚠️ Êtes-vous sûr de vouloir supprimer toutes les tâches de ce jour ?')) {
+                delete timesheetData[selectedDate];
+                saveToLocalStorage();
+                showAlert('✅ Toutes les tâches du jour supprimées', 'success');
+                closeDayDetail();
+            }
+        }
+
+        function previousMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        }
+
+        function changeEntityColor(select) {
+            const selectedOption = select.options[select.selectedIndex];
+            const className = selectedOption.dataset.class;
+
+            select.className = 'task-entity';
+            if (className) {
+                select.classList.add(className);
+            }
+        }
+
+        function saveToLocalStorage() {
+            if (!currentUser) return;
+
+            const userTimesheetKey = `timesheet_${currentUser.costCenter}`;
+            localStorage.setItem(userTimesheetKey, JSON.stringify(timesheetData));
+            showAlert('✅ Données sauvegardées avec succès !', 'success');
+            renderCalendar();
+        }
+
+        function clearData() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            const monthName = currentDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            
+            if (confirm(`⚠️ Êtes-vous sûr de vouloir effacer toutes les données du mois de ${monthName} ? Cette action est irréversible.`)) {
+                // Filtrer les dates pour ne supprimer que celles du mois en cours
+                Object.keys(timesheetData).forEach(dateKey => {
+                    if (dateKey === '_metadata') return; // Ne pas supprimer les métadonnées
+                    
+                    const date = new Date(dateKey);
+                    if (date.getFullYear() === year && date.getMonth() === month) {
+                        delete timesheetData[dateKey];
+                    }
+                });
+                
+                saveToLocalStorage();
+                renderCalendar();
+                showAlert(`✅ Données du mois de ${monthName} effacées avec succès`, 'success');
+            }
+        }
+
+        function updateSummary() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            const summaryData = {};
+            let totalHours = 0;
+
+            entities.forEach(e => {
+                summaryData[e.value] = { name: e.name, hours: 0, color: e.color };
+            });
+
+            Object.keys(timesheetData).forEach(dateKey => {
+                if (dateKey === '_metadata') return;
+                const date = new Date(dateKey);
+                if (date.getFullYear() === year && date.getMonth() === month) {
+                    const dayData = timesheetData[dateKey];
+                    if (dayData.tasks) {
+                        dayData.tasks.forEach(task => {
+                            const entity = task.entity;
+                            const hours = parseFloat(task.hours) || 0;
+
+                            if (entity && summaryData[entity]) {
+                                summaryData[entity].hours += hours;
+                                totalHours += hours;
+                            }
+                        });
+                    }
+                }
+            });
+
+            const summaryGrid = document.getElementById('summaryGrid');
+            summaryGrid.innerHTML = '';
+
+            entities.forEach(e => {
+                const data = summaryData[e.value];
+                if (data.hours > 0) {
+                    const div = document.createElement('div');
+                    div.className = 'summary-item';
+                    div.style.backgroundColor = data.color;
+                    div.style.color = ['#00FF00', '#FFD700'].includes(data.color) ? '#333' : 'white';
+                    div.innerHTML = `
+                        <div style="font-size: 13px; margin-bottom: 8px; opacity: 0.9;">${data.name}</div>
+                        <div style="font-size: 28px;">${data.hours.toFixed(1)}h</div>
+                    `;
+                    summaryGrid.appendChild(div);
+                }
+            });
+
+            document.getElementById('totalHours').textContent = totalHours.toFixed(1) + 'h';
+        }
+
+        function exportToExcel() {
+            if (!currentUser) return;
+
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            const monthName = currentDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            const monthNumber = String(month + 1).padStart(2, '0');
+
+            const entityName = entities.find(e => e.value === currentUser.entity)?.name || '';
+
+            const detailedData = [];
+            const synthByEntity = {};
+            const synthByEmployee = {};
+            const synthByUserEntity = {};
+            const synthByCC = {};
+
+            const sortedDates = Object.keys(timesheetData).filter(dateKey => {
+                if (dateKey === '_metadata') return false;
+                const date = new Date(dateKey);
+                return date.getFullYear() === year && date.getMonth() === month;
+            }).sort();
+
+            sortedDates.forEach(dateKey => {
+                const dayData = timesheetData[dateKey];
+                if (dayData.tasks) {
+                    dayData.tasks.forEach(task => {
+                        const taskEntity = entities.find(e => e.value === task.entity);
+                        const taskEntityName = taskEntity ? taskEntity.name : task.entity;
+
+                        const taskCostCenters = entityConfig[task.entity]?.costCenters || [];
+                        const taskCostCenter = taskCostCenters[0] || 'N/A';
+
+                        const hours = parseFloat(task.hours) || 0;
+
+                        detailedData.push({
+                            date: dateKey,
+                            employeeName: currentUser.name,
+                            employeeEntity: entityName,
+                            employeeCC: currentUser.costCenter,
+                            month: monthNumber,
+                            userEntity: taskEntityName,
+                            userCC: taskCostCenter,
+                            hours: hours,
+                            comment: task.comment || ''
+                        });
+
+                        if (!synthByEntity[entityName]) synthByEntity[entityName] = 0;
+                        synthByEntity[entityName] += hours;
+
+                        const employeeKey = `${currentUser.name}`;
+                        if (!synthByEmployee[employeeKey]) synthByEmployee[employeeKey] = 0;
+                        synthByEmployee[employeeKey] += hours;
+
+                        if (!synthByUserEntity[taskEntityName]) synthByUserEntity[taskEntityName] = 0;
+                        synthByUserEntity[taskEntityName] += hours;
+
+                        if (!synthByCC[currentUser.costCenter]) synthByCC[currentUser.costCenter] = 0;
+                        synthByCC[currentUser.costCenter] += hours;
+                    });
+                }
+            });
+
+            let csv = '\ufeff';
+
+            csv += 'FEUILLE DE POINTAGE - GROUPE BYHUMENS\n';
+            csv += `Période;${monthName}\n`;
+            csv += `Date d'export;${new Date().toLocaleDateString('fr-FR')}\n`;
+            csv += '\n';
+
+            csv += '=== TABLEAU DÉTAILLÉ ===\n';
+            csv += 'Date;Nom Salarié;Entité Salarié;CC Salarié;Mois;Entité Utilisatrice;CC Utilisatrice;Heures;Commentaire\n';
+
+            detailedData.forEach(row => {
+                csv += `${row.date};${row.employeeName};${row.employeeEntity};${row.employeeCC};${row.month};${row.userEntity};${row.userCC};${row.hours}h;${row.comment}\n`;
+            });
+
+            csv += '\n\n';
+
+            csv += '=== SYNTHÈSE PAR ENTITÉ DU SALARIÉ ===\n';
+            csv += 'Entité;Total Heures\n';
+            Object.keys(synthByEntity).forEach(entity => {
+                csv += `${entity};${synthByEntity[entity].toFixed(1)}h\n`;
+            });
+
+            csv += '\n\n';
+
+            csv += '=== SYNTHÈSE PAR SALARIÉ ===\n';
+            csv += 'Salarié;Total Heures\n';
+            Object.keys(synthByEmployee).forEach(employee => {
+                csv += `${employee};${synthByEmployee[employee].toFixed(1)}h\n`;
+            });
+
+            csv += '\n\n';
+
+            csv += '=== SYNTHÈSE PAR ENTITÉ UTILISATRICE ===\n';
+            csv += 'Entité Utilisatrice;Total Heures\n';
+            Object.keys(synthByUserEntity).forEach(entity => {
+                csv += `${entity};${synthByUserEntity[entity].toFixed(1)}h\n`;
+            });
+
+            csv += '\n\n';
+
+            csv += '=== SYNTHÈSE PAR CENTRE DE COÛT ===\n';
+            csv += 'Centre de Coût;Total Heures\n';
+            Object.keys(synthByCC).forEach(cc => {
+                csv += `${cc};${synthByCC[cc].toFixed(1)}h\n`;
+            });
+
+            csv += '\n\n';
+
+            const totalHours = detailedData.reduce((sum, row) => sum + row.hours, 0);
+            csv += '=== TOTAL GÉNÉRAL ===\n';
+            csv += `Total heures travaillées;${totalHours.toFixed(1)}h\n`;
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+
+            const filename = `pointage_${currentUser.name.replace(/\s+/g, '_')}_${currentUser.costCenter}_${year}-${monthNumber}.csv`;
+
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showAlert('✅ Fichier exporté avec succès !', 'success');
+        }
+
+        checkSession();
+    </script>
+</body>
+</html>
